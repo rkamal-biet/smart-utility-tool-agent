@@ -1,28 +1,14 @@
-from langchain_core.messages import HumanMessage, AIMessage, ToolMessage
-
-from .graph import utility_agent
-
-
-def ask(question: str):
-    result = utility_agent.invoke({
-        "messages": [HumanMessage(content=question)]
-    })
-
-    print("User :", question)
-
-    # walk through the messages and show which tool(s) got called, if any
-    for msg in result["messages"]:
-        if isinstance(msg, AIMessage) and msg.tool_calls:
-            for call in msg.tool_calls:
-                print(f"  ⚙ tool called: {call['name']}({call['args']})")
-        if isinstance(msg, ToolMessage):
-            print(f"  → tool result: {msg.content}")
-
-    final_message = result["messages"][-1]     # the last message is always the final answer
-    print("Agent:", final_message.content)
-    print("-" * 70)
-
-    return result
+# ask() lives in graph.py, not here - this file's only job is to be the
+# command-line entry point (`python -m smart_utility_agent.cli "..."`).
+#
+# Why: if this module defined ask() itself, __init__.py would need to
+# `from .cli import ask`, which forces Python to import this file as a
+# regular submodule *before* `python -m` gets a chance to run it as
+# __main__. That double-import trips runpy's own sys.modules check and
+# prints "found in sys.modules ... this may result in unpredictable
+# behaviour". Keeping ask() in graph.py means __init__.py never has to
+# touch cli.py at all, so the warning can't happen.
+from .graph import ask
 
 
 if __name__ == "__main__":

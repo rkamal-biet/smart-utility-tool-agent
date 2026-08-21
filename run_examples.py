@@ -1,4 +1,4 @@
-from smart_utility_agent.cli import ask
+from smart_utility_agent.graph import ask
 
 # Example query 1 - should call the calculator tool
 ask("Calculate 18% GST on ₹74,500.")

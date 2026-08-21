@@ -1,5 +1,5 @@
 # message classes - same as the Simple Tool Agent example
-from langchain_core.messages import SystemMessage
+from langchain_core.messages import SystemMessage, HumanMessage, AIMessage, ToolMessage
 
 # StateGraph = the graph itself, MessagesState = a ready-made state that just holds a list of messages
 from langgraph.graph import StateGraph, MessagesState, START, END
@@ -63,3 +63,25 @@ builder.add_edge("tools", "agent")
 
 # compile it into a runnable agent
 utility_agent = builder.compile()
+
+
+def ask(question: str):
+    result = utility_agent.invoke({
+        "messages": [HumanMessage(content=question)]
+    })
+
+    print("User :", question)
+
+    # walk through the messages and show which tool(s) got called, if any
+    for msg in result["messages"]:
+        if isinstance(msg, AIMessage) and msg.tool_calls:
+            for call in msg.tool_calls:
+                print(f"  ⚙ tool called: {call['name']}({call['args']})")
+        if isinstance(msg, ToolMessage):
+            print(f"  → tool result: {msg.content}")
+
+    final_message = result["messages"][-1]     # the last message is always the final answer
+    print("Agent:", final_message.content)
+    print("-" * 70)
+
+    return result
